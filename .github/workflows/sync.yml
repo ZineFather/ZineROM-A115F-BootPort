@@ -26,8 +26,9 @@ jobs:
         run: |
           set -euo pipefail
           git read-tree -u --reset FETCH_HEAD
+          git rm -r -q --ignore-unmatch .github/workflows
           COMMIT="$(cat /tmp/source_commit)"
-          printf '%s\n' "# A115F source sync" "" "Source: https://github.com/ZineFather/ZineROM-A115F-OneUI7" "Branch: manus/a115f-legacy-fscrypt" "Commit: $COMMIT" "" "Only .github/workflows/build.yml differs from the synced tree (CI setup fixes)." "The experimental port is NOT boot-tested on hardware." > SYNC_SOURCE.md
+          printf '%s\n' "# A115F source sync" "" "Source: https://github.com/ZineFather/ZineROM-A115F-OneUI7" "Branch: manus/a115f-legacy-fscrypt" "Commit: $COMMIT" "" "Upstream workflow files are excluded; the build workflow is .github/workflows/build.yml on this branch." "The experimental port is NOT boot-tested on hardware." > SYNC_SOURCE.md
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "sync(a115f): import manus/a115f-legacy-fscrypt boot source"
           git push origin HEAD:main
