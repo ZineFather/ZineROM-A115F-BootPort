@@ -1,0 +1,33 @@
+name: Sync A115F boot source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Fetch source
+        run: |
+          set -euo pipefail
+          git remote add source https://github.com/ZineFather/ZineROM-A115F-OneUI7.git
+          git fetch --no-tags --depth=1 source manus/a115f-legacy-fscrypt
+          git rev-parse FETCH_HEAD > /tmp/source_commit
+
+      - name: Commit synced tree
+        run: |
+          set -euo pipefail
+          git read-tree -u --reset FETCH_HEAD
+          COMMIT="$(cat /tmp/source_commit)"
+          printf '%s\n' "# A115F source sync" "" "Source: https://github.com/ZineFather/ZineROM-A115F-OneUI7" "Branch: manus/a115f-legacy-fscrypt" "Commit: $COMMIT" "" "Only .github/workflows/build.yml differs from the synced tree (CI setup fixes)." "The experimental port is NOT boot-tested on hardware." > SYNC_SOURCE.md
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "sync(a115f): import manus/a115f-legacy-fscrypt boot source"
+          git push origin HEAD:main
